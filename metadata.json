@@ -1,0 +1,6 @@
+{
+  "name": "YPRTY — AI Wallpaper Gallery",
+  "description": "Explore creative wallpapers and visual collections on YPRTY. Discover artwork for your devices.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -18,7 +18,7 @@ export const supabase = createClient(
       persistSession: false,
     },
     realtime: {
-      transport: WebSocket,
+      transport:  WebSocket as any,
     },
   }
 );

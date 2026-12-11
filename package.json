@@ -30,6 +30,7 @@
     "@types/node": "^22.14.0",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "@types/ws": "^8.18.2",
     "@vercel/node": "^39.0.1",
     "@vercel/static-build": "^36.0.1",
     "autoprefixer": "^10.4.21",

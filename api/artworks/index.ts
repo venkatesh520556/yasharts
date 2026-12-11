@@ -1,8 +1,8 @@
 
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import crypto from 'node:crypto';
-import { supabase } from '../_lib/supabase';
-import { verifyAdminToken } from '../_lib/auth';
+import { supabase } from '../_lib/supabase.js';
+import { verifyAdminToken } from '../_lib/auth.js';
 
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 

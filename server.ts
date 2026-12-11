@@ -443,72 +443,72 @@ async function startServer() {
     res.json({ count: row ? Number(row.count) : 1 });
   });
 
-  app.get('/api/site-state', (_req: Request, res: Response) => {
-    const row = db
-      .prepare('SELECT value FROM site_state WHERE key = ?')
-      .get('state') as { value: string } | undefined;
-    if (!row) {
-      res.json({ del: [], challenge: null, announce: null, ads: { client: '', slot: '' } });
-      return;
-    }
-    try {
-      res.json(JSON.parse(row.value));
-    } catch {
-      res.json({ del: [], challenge: null, announce: null, ads: { client: '', slot: '' } });
-    }
-  });
+  // app.get('/api/site-state', (_req: Request, res: Response) => {
+  //   const row = db
+  //     .prepare('SELECT value FROM site_state WHERE key = ?')
+  //     .get('state') as { value: string } | undefined;
+  //   if (!row) {
+  //     res.json({ del: [], challenge: null, announce: null, ads: { client: '', slot: '' } });
+  //     return;
+  //   }
+  //   try {
+  //     res.json(JSON.parse(row.value));
+  //   } catch {
+  //     res.json({ del: [], challenge: null, announce: null, ads: { client: '', slot: '' } });
+  //   }
+  // });
 
-  app.put('/api/site-state', requireAdmin, (req: Request, res: Response) => {
-    const body = req.body || {};
-    const del = Array.isArray(body.del)
-      ? body.del.filter((n: unknown) => typeof n === 'number' && Number.isInteger(n) && n >= 0).slice(0, 500)
-      : [];
+  // app.put('/api/site-state', requireAdmin, (req: Request, res: Response) => {
+  //   const body = req.body || {};
+  //   const del = Array.isArray(body.del)
+  //     ? body.del.filter((n: unknown) => typeof n === 'number' && Number.isInteger(n) && n >= 0).slice(0, 500)
+  //     : [];
 
-    let challenge: unknown = null;
-    if (body.challenge && typeof body.challenge === 'object') {
-      const entries = Array.isArray(body.challenge.entries)
-        ? body.challenge.entries
-            .filter(
-              (e: unknown) =>
-                e &&
-                typeof e === 'object' &&
-                typeof (e as { name?: unknown }).name === 'string' &&
-                typeof (e as { amt?: unknown }).amt === 'number'
-            )
-            .slice(0, 500)
-        : [];
-      challenge = {
-        week: typeof body.challenge.week === 'number' ? body.challenge.week : 1,
-        start: typeof body.challenge.start === 'number' ? body.challenge.start : Date.now(),
-        entries,
-      };
-    }
+  //   let challenge: unknown = null;
+  //   if (body.challenge && typeof body.challenge === 'object') {
+  //     const entries = Array.isArray(body.challenge.entries)
+  //       ? body.challenge.entries
+  //           .filter(
+  //             (e: unknown) =>
+  //               e &&
+  //               typeof e === 'object' &&
+  //               typeof (e as { name?: unknown }).name === 'string' &&
+  //               typeof (e as { amt?: unknown }).amt === 'number'
+  //           )
+  //           .slice(0, 500)
+  //       : [];
+  //     challenge = {
+  //       week: typeof body.challenge.week === 'number' ? body.challenge.week : 1,
+  //       start: typeof body.challenge.start === 'number' ? body.challenge.start : Date.now(),
+  //       entries,
+  //     };
+  //   }
 
-    let announce: unknown = null;
-    if (body.announce && typeof body.announce === 'object' && typeof body.announce.name === 'string') {
-      announce = {
-        week: typeof body.announce.week === 'number' ? body.announce.week : 1,
-        name: body.announce.name.slice(0, 30),
-        usd: typeof body.announce.usd === 'number' ? body.announce.usd : 0,
-        ts: typeof body.announce.ts === 'number' ? body.announce.ts : Date.now(),
-      };
-    }
+  //   let announce: unknown = null;
+  //   if (body.announce && typeof body.announce === 'object' && typeof body.announce.name === 'string') {
+  //     announce = {
+  //       week: typeof body.announce.week === 'number' ? body.announce.week : 1,
+  //       name: body.announce.name.slice(0, 30),
+  //       usd: typeof body.announce.usd === 'number' ? body.announce.usd : 0,
+  //       ts: typeof body.announce.ts === 'number' ? body.announce.ts : Date.now(),
+  //     };
+  //   }
 
-    const ads =
-      body.ads && typeof body.ads === 'object'
-        ? {
-            client: typeof body.ads.client === 'string' ? body.ads.client.slice(0, 40) : '',
-            slot: typeof body.ads.slot === 'string' ? body.ads.slot.slice(0, 20) : '',
-          }
-        : { client: '', slot: '' };
+  //   const ads =
+  //     body.ads && typeof body.ads === 'object'
+  //       ? {
+  //           client: typeof body.ads.client === 'string' ? body.ads.client.slice(0, 40) : '',
+  //           slot: typeof body.ads.slot === 'string' ? body.ads.slot.slice(0, 20) : '',
+  //         }
+  //       : { client: '', slot: '' };
 
-    const nextState = { del, challenge, announce, ads };
-    db.prepare(
-      'INSERT INTO site_state (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value'
-    ).run('state', JSON.stringify(nextState));
+  //   const nextState = { del, challenge, announce, ads };
+  //   db.prepare(
+  //     'INSERT INTO site_state (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value'
+  //   ).run('state', JSON.stringify(nextState));
 
-    res.json({ ok: true, state: nextState });
-  });
+  //   res.json({ ok: true, state: nextState });
+  // });
 
   if (process.env.NODE_ENV === 'production') {
     const distDir = path.resolve(process.cwd(), 'dist');

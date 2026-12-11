@@ -8,4 +8,14 @@ coverage/
 !.env.example
 data/
 index.html.backup
-22.13.0
+.vercel
+.env*
+*.db
+*.db-shm
+*.db-wal
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+.vercel/

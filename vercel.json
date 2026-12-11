@@ -1,0 +1,5 @@
+{
+  "version": 2,
+  "devCommand": "npm run dev -- --host 0.0.0.0",
+  "framework": "vite"
+}

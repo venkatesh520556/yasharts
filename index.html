@@ -978,26 +978,23 @@ buildGallery();
 loop();
 (async()=>{
   try{
-    const [customRes,stateRes,visitRes]=await Promise.all([
-      fetch('/api/artworks').catch(()=>null),
-      fetch('/api/site-state').catch(()=>null),
-      fetch('/api/visitors/hit',{method:'POST'}).catch(()=>null)
-    ]);
+   const [customRes,visitRes]=await Promise.all([
+  fetch('/api/artworks').catch(()=>null),
+  fetch('/api/visitors/hit',{method:'POST'}).catch(()=>null)
+]);
     if(visitRes&&visitRes.ok){
       const vr=await visitRes.json();
       if(vr&&typeof vr.count==='number'&&$('visitCount'))$('visitCount').textContent=vr.count.toLocaleString('en-US');
     }
     let changed=false;
-    if(stateRes&&stateRes.ok){
-      const st=await stateRes.json();
-      if(Array.isArray(st.del)&&st.del.length){
-        DATA.del=st.del;
-        for(let i=WALLS.length-1;i>=0;i--)if(DATA.del.indexOf(WALLS[i]._o)>-1){WALLS.splice(i,1);changed=true}
-      }
-      if(st.challenge)DATA.challenge=st.challenge;
-      if(st.announce!==undefined){DATA.announce=st.announce;renderAnnounce()}
-      if(st.ads)DATA.ads=st.ads;
-    }
+   if(customRes&&customRes.ok){
+  const custom=await customRes.json();
+  if(Array.isArray(custom)&&custom.length){
+    custom.forEach(w=>WALLS.push(w));
+    changed=true;
+  }
+}
+if(changed)buildGallery();
     if(customRes&&customRes.ok){
       const custom=await customRes.json();
       if(Array.isArray(custom)&&custom.length){custom.forEach(w=>WALLS.push(w));changed=true}
@@ -1021,16 +1018,7 @@ const toUsd=e=>e.cur==='INR'?e.amt/USD_INR:e.amt;
 const pad=n=>String(n).padStart(2,'0');
 function armed(btn,label,fn){const t0=btn.textContent;let on=0,tm;btn.onclick=()=>{if(on){clearTimeout(tm);on=0;btn.textContent=t0;fn();return}on=1;btn.textContent=label;tm=setTimeout(()=>{on=0;btn.textContent=t0},3000)}}
 async function saveState(){
-  if(!adminToken)return false;
-  try{
-    const r=await fetch('/api/site-state',{
-      method:'PUT',
-      headers:{'Content-Type':'application/json','Authorization':'Bearer '+adminToken},
-      body:JSON.stringify({del:DATA.del,challenge:DATA.challenge,announce:DATA.announce,ads:DATA.ads})
-    });
-    if(!r.ok)return false;
-    dirty=false;return true;
-  }catch(_){return false}
+  return false;
 }
 $('shopWA').href=IG_DM;
 

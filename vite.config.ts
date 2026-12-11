@@ -33,12 +33,18 @@ export default defineConfig(() => {
         '@': path.resolve(__dirname, '.'),
       },
     },
-    server: {
-      // HMR is disabled in AI Studio via DISABLE_HMR env var.
-      // Do not modify—file watching is disabled to prevent flickering during agent edits.
-      hmr: process.env.DISABLE_HMR !== 'true',
-      // Disable file watching when DISABLE_HMR is true to save CPU during agent edits.
-      watch: process.env.DISABLE_HMR === 'true' ? null : {},
-    },
+   
+server: {
+  host: '0.0.0.0',
+  port: process.env.PORT ? Number(process.env.PORT) : 5173,
+  strictPort: true,
+
+  // HMR is disabled in AI Studio via DISABLE_HMR env var.
+  hmr: process.env.DISABLE_HMR !== 'true',
+
+  // Disable file watching when DISABLE_HMR is true.
+  watch: process.env.DISABLE_HMR === 'true' ? null : {},
+},
+
   };
 });

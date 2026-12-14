@@ -210,6 +210,10 @@ nav a{cursor:pointer}
     <p class="desc" id="dd"></p>
     <div class="chips" id="chips"></div>
     <div class="dlrow"><a id="dl" role="button">Download</a><a id="dl4" role="button">4K</a></div>
+    <section id="yprtyPostDownloadAd" hidden aria-label="Advertisement" style="margin-top:18px;text-align:center;width:100%;">
+      <div class="adlab" style="margin-bottom:10px">Advertisement</div>
+      <div id="yprtyAdsterraBannerSlot" style="display:flex;justify-content:center;align-items:center;width:100%;min-height:50px;overflow-x:auto;overflow-y:hidden;"></div>
+    </section>
     <div id="adsBox" hidden><div class="adlab">Advertisement</div><ins class="adsbygoogle" id="adsIns" style="display:block" data-ad-format="auto" data-full-width-responsive="true"></ins></div>
   </div>
 </section>
@@ -878,6 +882,25 @@ function hide(){
 }
 $('x').onclick=hide;
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2400)}
+let yprtyAdsterraLoaded=false;
+function showPostDownloadBanner(){
+  const section=$('yprtyPostDownloadAd'),slot=$('yprtyAdsterraBannerSlot');
+  if(!section||!slot)return;
+  section.hidden=false;
+  section.scrollIntoView({behavior:'smooth',block:'nearest'});
+  if(yprtyAdsterraLoaded)return;
+  yprtyAdsterraLoaded=true;
+  const mobile=window.matchMedia('(max-width: 727px)').matches;
+  const config=mobile
+    ?{key:'66c8e91d0a4c15457b4ac32cd7eeb8a7',width:320,height:50}
+    :{key:'af119f033873372c68d7add0ee28fe16',width:728,height:90};
+  window.atOptions={key:config.key,format:'iframe',height:config.height,width:config.width,params:{}};
+  const script=document.createElement('script');
+  script.async=true;
+  script.setAttribute('data-cfasync','false');
+  script.src='https://bicea.org/22/'+config.key;
+  slot.appendChild(script);
+}
 function toBlob(u){const b=atob(u.split(',')[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new Blob([a],{type:'image/jpeg'})}
 (function initAds(){
   const c=DATA.ads;if(!c||!/^ca-pub-\d{10,20}$/.test(c.client)||!/^\d{5,15}$/.test(c.slot))return;
@@ -891,7 +914,7 @@ $('dl').onclick=async e=>{
   e.preventDefault();
   if(isLocked(WALLS[dlIdx])){hide();setTimeout(()=>openC('shop'),350);return}
   const w=WALLS[dlIdx],name=w.t.replace(/ /g,'-')+'.jpg';
-  try{const blob=w.img.startsWith('data:')?toBlob(w.img):await (await fetch(w.img)).blob();await saveBlob(blob,name)}catch(_){toast('Download failed, please try again')}
+  try{const blob=w.img.startsWith('data:')?toBlob(w.img):await (await fetch(w.img)).blob();const saved=await saveBlob(blob,name);if(saved)showPostDownloadBanner()}catch(_){toast('Download failed, please try again')}
 };
 
 /* contact panel */
@@ -954,8 +977,8 @@ $('copy').onclick=async()=>{try{await navigator.clipboard.writeText('yzartsai050
 /* about + shop */
 async function saveBlob(blob,name){
   let dls=null;try{if(typeof claude!=='undefined')dls=await claude.use('downloads')}catch(_){}
-  if(dls){try{await dls.save({filename:name,data:blob});toast('Downloaded ✓')}catch(err){if(!err||err.code!=='declined')toast('Download failed, please try again')}return}
-  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Download started');
+  if(dls){try{await dls.save({filename:name,data:blob});toast('Downloaded ✓');return true}catch(err){if(!err||err.code!=='declined')toast('Download failed, please try again');return false}}
+  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Download started');return true;
 }
 function make4k(w){return new Promise((ok,no)=>{
   const im=new Image();im.onload=()=>{
@@ -967,9 +990,9 @@ $('dl4').onclick=async e=>{
   e.preventDefault();
   if(!member){hide();setTimeout(()=>openC('shop'),350);return}
   const w=WALLS[dlIdx],name=w.t.replace(/ /g,'-')+'-4K.jpg';
-  if(w.hd){const a=document.createElement('a');a.href=w.hd;a.download=name;a.target='_blank';document.body.appendChild(a);a.click();a.remove();toast('Download started');return}
+  if(w.hd){const a=document.createElement('a');a.href=w.hd;a.download=name;a.target='_blank';document.body.appendChild(a);a.click();a.remove();toast('Download started');showPostDownloadBanner();return}
   toast('Preparing 4K…');
-  try{await saveBlob(await make4k(w),name)}catch(_){toast('Download failed, please try again')}
+  try{const saved=await saveBlob(await make4k(w),name);if(saved)showPostDownloadBanner()}catch(_){toast('Download failed, please try again')}
 };
 /* payment links: monthly aur yearly ke liye alag Razorpay link ho to yahan badlo */
 const PAY_MONTHLY='https://razorpay.me/@yprty',PAY_YEARLY='https://razorpay.me/@yprty';
